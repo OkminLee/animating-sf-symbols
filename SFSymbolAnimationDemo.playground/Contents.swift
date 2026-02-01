@@ -226,9 +226,7 @@ struct WindTransition: View {
                     Image(systemName: "wind")
                         .font(.system(size: 50))
                         .foregroundStyle(.mint)
-                        // iOS 26+ 에서만 .drawOn 사용 가능
-                        // 현재는 .appear로 대체
-                        .transition(.symbolEffect(.appear))
+                        .transition(.symbolEffect(.drawOn))
                 }
             }
             .frame(height: 60)
@@ -249,56 +247,103 @@ struct WindTransition: View {
 // MARK: - Additional Examples
 
 // MARK: - 10. Replace Direction Options
-// Replace 방향 옵션 비교
+// 방향 차이를 명확히 보기 위해 큰 아이콘 + 두 심볼 간 토글
 
 struct ReplaceDirectionDemo: View {
-    @State private var isOn1 = true
-    @State private var isOn2 = true
-    @State private var isOn3 = true
+    @State private var isFirst1 = true
+    @State private var isFirst2 = true
+    @State private var isFirst3 = true
+    @State private var isFirst4 = true
 
     var body: some View {
-        VStack(spacing: 20) {
-            HStack(spacing: 40) {
-                // Default
-                VStack {
-                    Button {
-                        withAnimation { isOn1.toggle() }
-                    } label: {
-                        Image(systemName: "speaker.wave.3.fill")
-                            .font(.title)
-                            .symbolVariant(isOn1 ? .none : .slash)
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    Text(".replace")
-                        .font(.caption2)
-                }
+        VStack(spacing: 15) {
+            Text("방향 차이 비교 (큰 아이콘)")
+                .font(.headline)
 
-                // Up Up
-                VStack {
-                    Button {
-                        withAnimation { isOn2.toggle() }
-                    } label: {
-                        Image(systemName: "speaker.wave.3.fill")
-                            .font(.title)
-                            .symbolVariant(isOn2 ? .none : .slash)
+            Text("나가는 심볼↔들어오는 심볼 이동 방향 관찰")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            // 2x2 그리드로 크게 표시
+            VStack(spacing: 25) {
+                HStack(spacing: 50) {
+                    // 기본 (byLayer)
+                    VStack {
+                        Image(systemName: isFirst1 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                            .font(.system(size: 70))
+                            .foregroundStyle(isFirst1 ? .blue : .orange)
+                            .frame(width: 80, height: 80)
+                            .contentTransition(.symbolEffect(.replace.byLayer))
+                            .onTapGesture {
+                                withAnimation(.easeInOut(duration: 0.5)) {
+                                    isFirst1.toggle()
+                                }
+                            }
+                        Text(".byLayer")
+                            .font(.caption)
+                        Text("기본")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    // upUp - 둘 다 위로
+                    VStack {
+                        Image(systemName: isFirst2 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                            .font(.system(size: 70))
+                            .foregroundStyle(isFirst2 ? .blue : .orange)
+                            .frame(width: 80, height: 80)
                             .contentTransition(.symbolEffect(.replace.upUp))
+                            .onTapGesture {
+                                withAnimation(.easeInOut(duration: 0.5)) {
+                                    isFirst2.toggle()
+                                }
+                            }
+                        Text(".upUp")
+                            .font(.caption)
+                        Text("둘 다 ↑")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
-                    Text(".upUp")
-                        .font(.caption2)
                 }
 
-                // Down Up
-                VStack {
-                    Button {
-                        withAnimation { isOn3.toggle() }
-                    } label: {
-                        Image(systemName: "speaker.wave.3.fill")
-                            .font(.title)
-                            .symbolVariant(isOn3 ? .none : .slash)
+                HStack(spacing: 50) {
+                    // downUp - 나가는 건 아래, 들어오는 건 위
+                    VStack {
+                        Image(systemName: isFirst3 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                            .font(.system(size: 70))
+                            .foregroundStyle(isFirst3 ? .blue : .orange)
+                            .frame(width: 80, height: 80)
                             .contentTransition(.symbolEffect(.replace.downUp))
+                            .onTapGesture {
+                                withAnimation(.easeInOut(duration: 0.5)) {
+                                    isFirst3.toggle()
+                                }
+                            }
+                        Text(".downUp")
+                            .font(.caption)
+                        Text("나감↓ 들어옴↑")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
-                    Text(".downUp")
-                        .font(.caption2)
+
+                    // offUp - 나가는 건 페이드, 들어오는 건 위로
+                    VStack {
+                        Image(systemName: isFirst4 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                            .font(.system(size: 70))
+                            .foregroundStyle(isFirst4 ? .blue : .orange)
+                            .frame(width: 80, height: 80)
+                            .contentTransition(.symbolEffect(.replace.offUp))
+                            .onTapGesture {
+                                withAnimation(.easeInOut(duration: 0.5)) {
+                                    isFirst4.toggle()
+                                }
+                            }
+                        Text(".offUp")
+                            .font(.caption)
+                        Text("나감: fade, 들어옴↑")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }
