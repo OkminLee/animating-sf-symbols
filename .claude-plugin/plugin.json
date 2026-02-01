@@ -1,0 +1,21 @@
+{
+  "name": "sf-symbol-animation",
+  "version": "1.0.0",
+  "description": "SF Symbol animation code generator and guide for iOS 17+ SwiftUI development. Generate symbolEffect animations with interactive guidance.",
+  "author": {
+    "name": "okminlee",
+    "url": "https://github.com/OkminLee"
+  },
+  "homepage": "https://github.com/OkminLee/animating-sf-symbols",
+  "repository": "https://github.com/OkminLee/animating-sf-symbols",
+  "license": "MIT",
+  "keywords": [
+    "ios",
+    "swift",
+    "swiftui",
+    "sf-symbols",
+    "animation",
+    "symbolEffect",
+    "ios17"
+  ]
+}
