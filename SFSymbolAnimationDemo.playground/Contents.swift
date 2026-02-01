@@ -1,402 +1,371 @@
 import SwiftUI
 import PlaygroundSupport
 
-// MARK: - SF Symbol Animation Demo
-// iOS 17+ symbolEffect API 데모
-// 이 플레이그라운드는 다양한 SF Symbol 애니메이션 효과를 보여줍니다.
+// MARK: - SF Symbol Animation Examples
+// From: https://nilcoalescing.com/blog/AnimatingSFSymbolsInSwiftUI/
+// iOS 17+ required
 
-// MARK: - 1. Indefinite Effects (무한 반복)
+// MARK: - 1. Hover Scaling Symbol (Indefinite Effect)
+// 호버 시 스케일 업 효과
 
-struct IndefiniteEffectsDemo: View {
-    @State private var isBouncing = false
-    @State private var isPulsing = false
-    @State private var isScaling = false
-    @State private var isRotating = false
-    @State private var isBreathing = false
-    @State private var isVariableColor = false
+struct HoverScalingSymbol: View {
+    let systemName: String
+
+    @State private var isHovering = false
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text("Indefinite Effects")
-                .font(.headline)
-
-            HStack(spacing: 30) {
-                // Bounce
-                VStack {
-                    Image(systemName: "bell.fill")
-                        .font(.largeTitle)
-                        .symbolEffect(.bounce, isActive: isBouncing)
-                    Text("Bounce")
-                        .font(.caption)
-                }
-                .onTapGesture { isBouncing.toggle() }
-
-                // Pulse
-                VStack {
-                    Image(systemName: "heart.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(.red)
-                        .symbolEffect(.pulse, isActive: isPulsing)
-                    Text("Pulse")
-                        .font(.caption)
-                }
-                .onTapGesture { isPulsing.toggle() }
-
-                // Scale
-                VStack {
-                    Image(systemName: "star.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(.yellow)
-                        .symbolEffect(.scale.up, isActive: isScaling)
-                    Text("Scale")
-                        .font(.caption)
-                }
-                .onTapGesture { isScaling.toggle() }
+        Image(systemName: systemName)
+            .font(.system(size: 50))
+            .symbolEffect(.scale.up, isActive: isHovering)
+            .onHover { hovering in
+                isHovering = hovering
             }
-
-            HStack(spacing: 30) {
-                // Rotate
-                VStack {
-                    Image(systemName: "arrow.trianglehead.2.clockwise")
-                        .font(.largeTitle)
-                        .symbolEffect(.rotate, isActive: isRotating)
-                    Text("Rotate")
-                        .font(.caption)
-                }
-                .onTapGesture { isRotating.toggle() }
-
-                // Breathe
-                VStack {
-                    Image(systemName: "ellipsis")
-                        .font(.largeTitle)
-                        .symbolEffect(.breathe, isActive: isBreathing)
-                    Text("Breathe")
-                        .font(.caption)
-                }
-                .onTapGesture { isBreathing.toggle() }
-
-                // Variable Color
-                VStack {
-                    Image(systemName: "wifi")
-                        .font(.largeTitle)
-                        .symbolEffect(.variableColor, isActive: isVariableColor)
-                    Text("Variable")
-                        .font(.caption)
-                }
-                .onTapGesture { isVariableColor.toggle() }
+            // iOS에서는 탭으로 토글
+            .onTapGesture {
+                isHovering.toggle()
             }
-
-            Text("탭하여 효과 토글")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-        .padding()
     }
 }
 
-// MARK: - 2. Discrete Effects (일회성)
+// MARK: - 2. Recording Symbol with Breathe Effect (Indefinite Effect)
+// 녹음 중 숨쉬는 효과
 
-struct DiscreteEffectsDemo: View {
-    @State private var likeCount = 0
-    @State private var cartCount = 0
-    @State private var notificationCount = 0
+struct RecordingSymbol: View {
+    @State private var isRecording = false
 
     var body: some View {
         VStack(spacing: 20) {
-            Text("Discrete Effects")
-                .font(.headline)
+            Image(systemName: "record")
+                .font(.system(size: 50))
+                .symbolVariant(.circle)
+                .foregroundStyle(isRecording ? .red : .gray)
+                .symbolEffect(.breathe, isActive: isRecording)
 
-            HStack(spacing: 40) {
-                // Like Button
-                VStack {
-                    Button {
-                        likeCount += 1
-                    } label: {
-                        Image(systemName: likeCount > 0 ? "heart.fill" : "heart")
-                            .font(.largeTitle)
-                            .foregroundStyle(likeCount > 0 ? .red : .gray)
-                            .symbolEffect(.bounce, value: likeCount)
-                    }
-                    Text("Like: \(likeCount)")
-                        .font(.caption)
-                }
-
-                // Cart Button
-                VStack {
-                    Button {
-                        cartCount += 1
-                    } label: {
-                        Image(systemName: "cart.fill")
-                            .font(.largeTitle)
-                            .symbolEffect(.bounce.up, value: cartCount)
-                    }
-                    Text("Cart: \(cartCount)")
-                        .font(.caption)
-                }
-
-                // Notification
-                VStack {
-                    Button {
-                        notificationCount += 1
-                    } label: {
-                        Image(systemName: "bell.fill")
-                            .font(.largeTitle)
-                            .symbolEffect(.bounce, options: .repeat(2), value: notificationCount)
-                    }
-                    Text("Alerts: \(notificationCount)")
-                        .font(.caption)
-                }
+            Button(isRecording ? "Stop" : "Record") {
+                isRecording.toggle()
             }
-
-            Text("탭할 때마다 한 번 애니메이션")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
         }
-        .padding()
     }
 }
 
-// MARK: - 3. Content Transition (콘텐츠 전환)
+// MARK: - 3. Variable Color with Options (Indefinite Effect)
+// 파형 색상 변화 효과
 
-struct ContentTransitionDemo: View {
-    @State private var isMuted = false
-    @State private var isPlaying = false
+struct WaveformSymbol: View {
+    @State private var isAnimating = false
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "waveform")
+                .font(.system(size: 50))
+                .symbolEffect(
+                    .variableColor.iterative.reversing,
+                    isActive: isAnimating
+                )
+
+            Button(isAnimating ? "Stop" : "Start") {
+                isAnimating.toggle()
+            }
+        }
+    }
+}
+
+// MARK: - 4. Basket with Discrete Bounce (Discrete Effect)
+// 장바구니 추가 시 튕기는 효과
+
+struct BasketView: View {
+    @State private var numOfItems = 0
+
+    var body: some View {
+        VStack(spacing: 30) {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: "basket")
+                    .font(.system(size: 50))
+                    .symbolEffect(.bounce, value: numOfItems)
+
+                if numOfItems > 0 {
+                    Text("\(numOfItems)")
+                        .font(.caption)
+                        .fontWeight(.bold)
+                        .foregroundStyle(.white)
+                        .padding(6)
+                        .background(.red, in: Circle())
+                        .offset(x: 10, y: -10)
+                }
+            }
+
+            Button("Add to basket") {
+                numOfItems += 1
+            }
+        }
+    }
+}
+
+// MARK: - 5. Basket with Bounce Options (Discrete Effect with Options)
+// 반복 및 속도 옵션 적용
+
+struct BasketWithOptionsView: View {
+    @State private var numOfItems = 0
+
+    var body: some View {
+        VStack(spacing: 30) {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: "basket.fill")
+                    .font(.system(size: 50))
+                    .foregroundStyle(.orange)
+                    .symbolEffect(
+                        .bounce,
+                        options: .repeat(2).speed(2),
+                        value: numOfItems
+                    )
+
+                if numOfItems > 0 {
+                    Text("\(numOfItems)")
+                        .font(.caption)
+                        .fontWeight(.bold)
+                        .foregroundStyle(.white)
+                        .padding(6)
+                        .background(.orange, in: Circle())
+                        .offset(x: 10, y: -10)
+                }
+            }
+
+            Button("Add (2x bounce, 2x speed)") {
+                numOfItems += 1
+            }
+        }
+    }
+}
+
+// MARK: - 6. Notification Button with Content Transition
+// 알림 토글 (슬래시 변형)
+
+struct NotificationButton: View {
     @State private var notificationsEnabled = true
 
     var body: some View {
         VStack(spacing: 20) {
-            Text("Content Transition")
-                .font(.headline)
+            Button {
+                notificationsEnabled.toggle()
+            } label: {
+                Image(systemName: "bell")
+                    .font(.system(size: 50))
+            }
+            .buttonStyle(.borderless)
+            .symbolVariant(notificationsEnabled ? .none : .slash)
+            .contentTransition(.symbolEffect)
 
+            Text(notificationsEnabled ? "Enabled" : "Disabled")
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - 7. Weather Symbol Transition (Content Transition between different symbols)
+// 다른 심볼 간 전환
+
+struct WeatherSymbol: View {
+    @State private var isSunny = true
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Image(systemName: isSunny ? "sun.max.fill" : "cloud.fill")
+                .font(.system(size: 50))
+                .foregroundStyle(isSunny ? .yellow : .gray)
+                .contentTransition(.symbolEffect)
+
+            Button("Toggle Weather") {
+                withAnimation {
+                    isSunny.toggle()
+                }
+            }
+
+            Text(isSunny ? "Sunny" : "Cloudy")
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - 8. Snowflake Transition (Symbol Effect Transition)
+// 조건부 표시 시 전환 효과
+
+struct SnowflakeTransition: View {
+    @State private var isSnowing = false
+
+    var body: some View {
+        VStack(spacing: 20) {
+            ZStack {
+                if isSnowing {
+                    Image(systemName: "snowflake")
+                        .font(.system(size: 50))
+                        .foregroundStyle(.cyan)
+                        .transition(.symbolEffect)
+                }
+            }
+            .frame(height: 60)
+
+            Button(isSnowing ? "Stop Snow" : "Let it Snow") {
+                withAnimation {
+                    isSnowing.toggle()
+                }
+            }
+        }
+    }
+}
+
+// MARK: - 9. Wind Symbol with Draw On Effect (iOS 26+)
+// 그려지는 효과 (iOS 26 이상)
+
+struct WindTransition: View {
+    @State private var isWindy = false
+
+    var body: some View {
+        VStack(spacing: 20) {
+            ZStack {
+                if isWindy {
+                    Image(systemName: "wind")
+                        .font(.system(size: 50))
+                        .foregroundStyle(.mint)
+                        // iOS 26+ 에서만 .drawOn 사용 가능
+                        // 현재는 .appear로 대체
+                        .transition(.symbolEffect(.appear))
+                }
+            }
+            .frame(height: 60)
+
+            Button(isWindy ? "Calm" : "Windy") {
+                withAnimation {
+                    isWindy.toggle()
+                }
+            }
+
+            Text("(drawOn: iOS 26+)")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - Additional Examples
+
+// MARK: - 10. Replace Direction Options
+// Replace 방향 옵션 비교
+
+struct ReplaceDirectionDemo: View {
+    @State private var isOn1 = true
+    @State private var isOn2 = true
+    @State private var isOn3 = true
+
+    var body: some View {
+        VStack(spacing: 20) {
             HStack(spacing: 40) {
-                // Mute Toggle
+                // Default
                 VStack {
                     Button {
-                        withAnimation {
-                            isMuted.toggle()
-                        }
+                        withAnimation { isOn1.toggle() }
                     } label: {
                         Image(systemName: "speaker.wave.3.fill")
-                            .font(.largeTitle)
-                            .symbolVariant(isMuted ? .slash : .none)
-                            .contentTransition(.symbolEffect(.replace.downUp))
-                    }
-                    Text(isMuted ? "Muted" : "Sound On")
-                        .font(.caption)
-                }
-
-                // Play/Pause
-                VStack {
-                    Button {
-                        withAnimation {
-                            isPlaying.toggle()
-                        }
-                    } label: {
-                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                            .font(.largeTitle)
+                            .font(.title)
+                            .symbolVariant(isOn1 ? .none : .slash)
                             .contentTransition(.symbolEffect(.replace))
                     }
-                    Text(isPlaying ? "Playing" : "Paused")
-                        .font(.caption)
+                    Text(".replace")
+                        .font(.caption2)
                 }
 
-                // Notifications
+                // Up Up
                 VStack {
                     Button {
-                        withAnimation {
-                            notificationsEnabled.toggle()
-                        }
+                        withAnimation { isOn2.toggle() }
                     } label: {
-                        Image(systemName: "bell.fill")
-                            .font(.largeTitle)
-                            .symbolVariant(notificationsEnabled ? .none : .slash)
-                            .contentTransition(.symbolEffect(.replace.offUp))
+                        Image(systemName: "speaker.wave.3.fill")
+                            .font(.title)
+                            .symbolVariant(isOn2 ? .none : .slash)
+                            .contentTransition(.symbolEffect(.replace.upUp))
                     }
-                    Text(notificationsEnabled ? "On" : "Off")
-                        .font(.caption)
+                    Text(".upUp")
+                        .font(.caption2)
+                }
+
+                // Down Up
+                VStack {
+                    Button {
+                        withAnimation { isOn3.toggle() }
+                    } label: {
+                        Image(systemName: "speaker.wave.3.fill")
+                            .font(.title)
+                            .symbolVariant(isOn3 ? .none : .slash)
+                            .contentTransition(.symbolEffect(.replace.downUp))
+                    }
+                    Text(".downUp")
+                        .font(.caption2)
                 }
             }
-
-            Text("상태 토글 시 부드러운 전환")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
         }
-        .padding()
     }
 }
 
-// MARK: - 4. Transition Effects (진입/퇴장)
+// MARK: - 11. All Indefinite Effects Comparison
+// 모든 Indefinite 효과 비교
 
-struct TransitionEffectsDemo: View {
-    @State private var showSuccess = false
-    @State private var showWarning = false
-    @State private var showError = false
-
-    var body: some View {
-        VStack(spacing: 20) {
-            Text("Transition Effects")
-                .font(.headline)
-
-            HStack(spacing: 30) {
-                // Success
-                VStack {
-                    ZStack {
-                        if showSuccess {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.largeTitle)
-                                .foregroundStyle(.green)
-                                .transition(.symbolEffect(.appear.up))
-                        }
-                    }
-                    .frame(height: 40)
-
-                    Button(showSuccess ? "Hide" : "Success") {
-                        withAnimation {
-                            showSuccess.toggle()
-                        }
-                    }
-                    .font(.caption)
-                }
-
-                // Warning
-                VStack {
-                    ZStack {
-                        if showWarning {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.largeTitle)
-                                .foregroundStyle(.orange)
-                                .transition(.symbolEffect(.appear))
-                        }
-                    }
-                    .frame(height: 40)
-
-                    Button(showWarning ? "Hide" : "Warning") {
-                        withAnimation {
-                            showWarning.toggle()
-                        }
-                    }
-                    .font(.caption)
-                }
-
-                // Error
-                VStack {
-                    ZStack {
-                        if showError {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.largeTitle)
-                                .foregroundStyle(.red)
-                                .transition(.symbolEffect(.appear.down))
-                        }
-                    }
-                    .frame(height: 40)
-
-                    Button(showError ? "Hide" : "Error") {
-                        withAnimation {
-                            showError.toggle()
-                        }
-                    }
-                    .font(.caption)
-                }
-            }
-
-            Text("조건부 표시 시 자동 애니메이션")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-        .padding()
-    }
-}
-
-// MARK: - 5. Practical Patterns (실용 패턴)
-
-struct PracticalPatternsDemo: View {
-    @State private var isLoading = false
-    @State private var isFavorite = false
-    @State private var favoriteCount = 0
-    @State private var downloadState: DownloadState = .idle
-
-    enum DownloadState {
-        case idle, downloading, complete
-    }
+struct AllIndefiniteEffects: View {
+    @State private var isActive = true
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text("Practical Patterns")
-                .font(.headline)
+        VStack(spacing: 15) {
+            Toggle("Active", isOn: $isActive)
+                .padding(.horizontal)
 
-            HStack(spacing: 30) {
-                // Loading Indicator
+            HStack(spacing: 25) {
                 VStack {
-                    Button {
-                        isLoading.toggle()
-                    } label: {
-                        Image(systemName: "arrow.trianglehead.2.clockwise")
-                            .font(.largeTitle)
-                            .foregroundStyle(.blue)
-                            .symbolEffect(.rotate, isActive: isLoading)
-                    }
-                    Text("Loading")
-                        .font(.caption)
+                    Image(systemName: "bell.fill")
+                        .symbolEffect(.bounce, isActive: isActive)
+                    Text("bounce")
+                        .font(.caption2)
                 }
 
-                // Favorite Button
                 VStack {
-                    Button {
-                        isFavorite.toggle()
-                        favoriteCount += 1
-                    } label: {
-                        Image(systemName: isFavorite ? "heart.fill" : "heart")
-                            .font(.largeTitle)
-                            .foregroundStyle(isFavorite ? .red : .gray)
-                            .symbolEffect(.bounce, value: favoriteCount)
-                    }
-                    Text("Favorite")
-                        .font(.caption)
+                    Image(systemName: "heart.fill")
+                        .foregroundStyle(.red)
+                        .symbolEffect(.pulse, isActive: isActive)
+                    Text("pulse")
+                        .font(.caption2)
                 }
 
-                // Download Button
                 VStack {
-                    Button {
-                        switch downloadState {
-                        case .idle:
-                            withAnimation { downloadState = .downloading }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                                withAnimation { downloadState = .complete }
-                            }
-                        case .complete:
-                            withAnimation { downloadState = .idle }
-                        default:
-                            break
-                        }
-                    } label: {
-                        ZStack {
-                            switch downloadState {
-                            case .idle:
-                                Image(systemName: "arrow.down.circle")
-                                    .transition(.symbolEffect(.appear))
-                            case .downloading:
-                                Image(systemName: "arrow.down.circle")
-                                    .symbolEffect(.variableColor.iterative, isActive: true)
-                            case .complete:
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(.green)
-                                    .transition(.symbolEffect(.appear))
-                            }
-                        }
-                        .font(.largeTitle)
-                    }
-                    .disabled(downloadState == .downloading)
-
-                    Text(downloadState == .downloading ? "..." : downloadState == .complete ? "Done" : "Download")
-                        .font(.caption)
+                    Image(systemName: "star.fill")
+                        .foregroundStyle(.yellow)
+                        .symbolEffect(.scale.up, isActive: isActive)
+                    Text("scale")
+                        .font(.caption2)
                 }
             }
+            .font(.title)
 
-            Text("실제 앱에서 자주 사용되는 패턴")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            HStack(spacing: 25) {
+                VStack {
+                    Image(systemName: "arrow.clockwise")
+                        .symbolEffect(.rotate, isActive: isActive)
+                    Text("rotate")
+                        .font(.caption2)
+                }
+
+                VStack {
+                    Image(systemName: "ellipsis")
+                        .symbolEffect(.breathe, isActive: isActive)
+                    Text("breathe")
+                        .font(.caption2)
+                }
+
+                VStack {
+                    Image(systemName: "wifi")
+                        .symbolEffect(.variableColor, isActive: isActive)
+                    Text("variable")
+                        .font(.caption2)
+                }
+            }
+            .font(.title)
         }
-        .padding()
     }
 }
 
@@ -405,34 +374,113 @@ struct PracticalPatternsDemo: View {
 struct SFSymbolAnimationDemo: View {
     var body: some View {
         ScrollView {
-            VStack(spacing: 30) {
-                Text("SF Symbol Animation Demo")
+            VStack(spacing: 25) {
+                Text("SF Symbol Animation")
                     .font(.title2)
                     .fontWeight(.bold)
 
-                Text("iOS 17+ symbolEffect API")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Link("nilcoalescing.com/blog", destination: URL(string: "https://nilcoalescing.com/blog/AnimatingSFSymbolsInSwiftUI/")!)
+                    .font(.caption)
 
                 Divider()
 
-                IndefiniteEffectsDemo()
+                // 1. Hover Scaling
+                Group {
+                    Text("1. Hover Scaling (tap to toggle)")
+                        .font(.headline)
+                    HoverScalingSymbol(systemName: "star.fill")
+                        .foregroundStyle(.yellow)
+                }
 
                 Divider()
 
-                DiscreteEffectsDemo()
+                // 2. Recording Breathe
+                Group {
+                    Text("2. Recording Breathe Effect")
+                        .font(.headline)
+                    RecordingSymbol()
+                }
 
                 Divider()
 
-                ContentTransitionDemo()
+                // 3. Variable Color
+                Group {
+                    Text("3. Variable Color (iterative.reversing)")
+                        .font(.headline)
+                    WaveformSymbol()
+                }
 
                 Divider()
 
-                TransitionEffectsDemo()
+                // 4. Basket Bounce
+                Group {
+                    Text("4. Basket Discrete Bounce")
+                        .font(.headline)
+                    BasketView()
+                }
 
                 Divider()
 
-                PracticalPatternsDemo()
+                // 5. Basket with Options
+                Group {
+                    Text("5. Basket with Options")
+                        .font(.headline)
+                    BasketWithOptionsView()
+                }
+
+                Divider()
+
+                // 6. Notification Toggle
+                Group {
+                    Text("6. Notification Content Transition")
+                        .font(.headline)
+                    NotificationButton()
+                }
+
+                Divider()
+
+                // 7. Weather Symbol
+                Group {
+                    Text("7. Weather Symbol Transition")
+                        .font(.headline)
+                    WeatherSymbol()
+                }
+
+                Divider()
+
+                // 8. Snowflake Transition
+                Group {
+                    Text("8. Snowflake Transition")
+                        .font(.headline)
+                    SnowflakeTransition()
+                }
+
+                Divider()
+
+                // 9. Wind Draw On
+                Group {
+                    Text("9. Wind Transition (drawOn)")
+                        .font(.headline)
+                    WindTransition()
+                }
+
+                Divider()
+
+                // 10. Replace Directions
+                Group {
+                    Text("10. Replace Direction Options")
+                        .font(.headline)
+                    ReplaceDirectionDemo()
+                }
+
+                Divider()
+
+                // 11. All Indefinite Effects
+                Group {
+                    Text("11. All Indefinite Effects")
+                        .font(.headline)
+                    AllIndefiniteEffects()
+                }
 
                 Spacer(minLength: 50)
             }
@@ -441,9 +489,9 @@ struct SFSymbolAnimationDemo: View {
     }
 }
 
-// MARK: - Preview
+// MARK: - Live View
 
 PlaygroundPage.current.setLiveView(
     SFSymbolAnimationDemo()
-        .frame(width: 400, height: 900)
+        .frame(width: 400, height: 1200)
 )
